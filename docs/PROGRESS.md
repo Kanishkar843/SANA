@@ -1,5 +1,12 @@
 # Progress
 
+## 2026-12-04 · Integrated Windows release candidate · `sana/v1-integration`
+
+- Integrated WASAPI capture, local wake/VAD/STT, SQLite commands and data controls, optional ChatGPT and sourced news, plus an x64 NSIS build path. Browser authorization remains separate from the desktop and each online question requires approval.
+- Windows release Clippy passed. The integrated Rust suite passed 10 tests, including junction containment and the real synthetic wake-to-STT fixture. The bridge suite passed 12 tests. Safety scan and Windows dependency license metadata checks passed.
+- One release-mode run measured 4,955 ms to load the three local models, 236 ms of wake/VAD compute on the fixture, and 471 ms to transcribe its captured command. These are synthetic compute timings. [Wake results](MODEL_EVALUATION.md), [multilingual measurements](STT_BENCHMARK.md).
+- The commit containing this entry is the integration checkpoint. Live microphone, production Tamil/Tanglish speech, and clean-device release validation remain open.
+
 ## 2026-12-04 · M2 desktop shell · `sana/m2-desktop-shell`
 
 - Built the Tauri 2.13 Windows executable with Rust 1.100.1, Node 22.15.0, npm 10.9.2, and the MSVC toolchain.

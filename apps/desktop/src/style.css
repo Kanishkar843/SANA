@@ -50,12 +50,13 @@ button:focus-visible { outline: 2px solid #82c7ff; outline-offset: 4px; }
   gap: 0.5rem;
 }
 
-.status-button span {
+.status-button span[aria-hidden] {
   width: 0.42rem;
   height: 0.42rem;
   border-radius: 50%;
   background: #8da0b9;
 }
+.status-button[data-active="true"] span[aria-hidden] { background: #80d6ff; }
 
 .visual { display: grid; place-items: center; }
 canvas { display: block; width: min(72vw, 61vh, 31rem); aspect-ratio: 1; }
@@ -72,7 +73,8 @@ canvas { display: block; width: min(72vw, 61vh, 31rem); aspect-ratio: 1; }
 .phase[data-phase="speech-error"], .phase[data-phase="unavailable"] { color: #ffc7a8; }
 
 dialog {
-  width: min(23rem, calc(100vw - 2rem));
+  width: min(30rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 3rem);
   padding: 1.4rem;
   background: #111c2d;
   color: #edf5ff;
@@ -84,3 +86,14 @@ dialog::backdrop { background: rgb(1 6 13 / 74%); }
 dialog h2 { margin: 0; font-size: 1.15rem; }
 dialog p { color: #b8c9dc; line-height: 1.45; }
 dialog form { display: flex; justify-content: end; }
+dialog section { border-top: 1px solid #2c4668; margin-top: 1rem; padding-block: 0.85rem; }
+dialog h3 { margin: 0; font-size: 1rem; }
+dialog label { display: flex; align-items: center; gap: 0.55rem; margin: 0.55rem 0; }
+dialog ul { padding-left: 1.1rem; overflow-wrap: anywhere; }
+dialog li { margin-bottom: 0.4rem; }
+dialog li button { margin-left: 0.5rem; }
+select { font: inherit; max-width: 100%; }
+.button-row { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+.caption { text-align: center; margin: 0.25rem auto 0; max-width: 36rem; color: #cadcf4; overflow-wrap: anywhere; }
+.phase[data-phase="wake-listening"], .phase[data-phase="listening"], .phase[data-phase="activated"] { color: #a4e6ff; }
+.phase[data-phase="offline"], .phase[data-phase="error"] { color: #ffc7a8; }

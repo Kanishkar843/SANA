@@ -11,19 +11,79 @@
       <header>
         <h1>SANA</h1>
         <button class="status-button" type="button" aria-haspopup="dialog" id="open-status">
-          <span aria-hidden="true"></span>Microphone off
+          <span aria-hidden="true"></span><span id="mic-status">Microphone off</span>
         </button>
       </header>
       <div class="visual" aria-hidden="true">
         <canvas id="orb" width="440" height="440"></canvas>
       </div>
       <p class="phase" id="phase" role="status">Starting</p>
+      <p class="caption" id="caption" hidden></p>
     </main>
     <dialog aria-labelledby="status-heading">
-      <h2 id="status-heading">Voice status</h2>
-      <p>Microphone access is off. This build can play the launch greeting using a Windows voice.</p>
-      <p>Online reasoning is off in this desktop build.</p>
+      <h2 id="status-heading">SANA settings</h2>
+      <p id="settings-result" role="status"></p>
+      <section aria-labelledby="voice-heading">
+        <h3 id="voice-heading">Voice</h3>
+        <p>Say “Sana” and then your command. Wake audio is processed on this device and discarded. Enable background listening to keep the wake word available when the window closes to the tray.</p>
+        <label><input id="wake-enabled" type="checkbox"> Enable the wake word</label>
+        <label><input id="wake-background" type="checkbox"> Allow background listening</label>
+        <label><input id="captions" type="checkbox"> Show temporary captions</label>
+        <label>Recognition language
+          <select id="speech-language"><option value="auto">Automatic</option><option value="en">English</option><option value="ta">Tamil (experimental)</option></select>
+        </label>
+        <label>Wake threshold <input id="sensitivity" type="range" min="0.15" max="0.65" step="0.05" aria-describedby="threshold-help"></label>
+        <p id="threshold-help">A higher threshold makes SANA less sensitive to similar sounds.</p>
+        <div class="button-row">
+          <button type="button" id="pause-listening">Pause listening</button>
+          <button type="button" id="install-models">Install speech assets</button>
+          <button type="button" id="remove-models">Remove speech assets</button>
+        </div>
+        <p id="models"></p>
+      </section>
+      <section aria-labelledby="folder-heading">
+        <h3 id="folder-heading">Approved folders</h3>
+        <p>SANA can search only the folders you choose. Access is read-only.</p>
+        <ul id="roots"></ul>
+        <button type="button" id="add-folder">Choose a folder</button>
+      </section>
+      <section aria-labelledby="online-heading">
+        <h3 id="online-heading">ChatGPT plan and news</h3>
+        <p>Online questions use the selected ChatGPT plan. SANA asks before sending a spoken question and recent approved conversation context. Files stay on this device.</p>
+        <p id="connection"></p>
+        <button type="button" id="signin">Continue with ChatGPT</button>
+        <label><input id="online-enabled" type="checkbox"> Enable online questions</label>
+        <label><input id="news-at-launch" type="checkbox"> Brief me on startup</label>
+        <button type="button" id="refresh-news">Refresh news</button>
+        <p id="news-status"></p>
+        <ul id="news"></ul>
+      </section>
+      <section aria-labelledby="data-heading">
+        <h3 id="data-heading">Local data</h3>
+        <p>Notes, reminders and audit records stay on this device.</p>
+        <label>History and audit retention
+          <select id="retention"><option value="7">7 days</option><option value="30">30 days</option><option value="90">90 days</option></select>
+        </label>
+        <label><input id="autostart" type="checkbox"> Open SANA when I sign in to Windows</label>
+        <div class="button-row">
+          <button type="button" id="export-data">Export local data</button>
+          <button type="button" id="diagnostics">Diagnostics</button>
+        </div>
+        <div class="button-row">
+          <label for="clear-category">Clear</label>
+          <select id="clear-category"><option value="history">Conversation history</option><option value="notes">Notes</option><option value="reminders">Reminders</option><option value="audit">Audit records</option></select>
+          <button type="button" id="clear-data">Clear records…</button>
+        </div>
+      </section>
       <form method="dialog"><button type="submit">Close</button></form>
+    </dialog>
+    <dialog id="confirm-online" aria-labelledby="confirm-heading">
+      <h2 id="confirm-heading">Send this question to ChatGPT?</h2>
+      <p id="question-preview"></p>
+      <div class="button-row">
+        <button type="button" id="reject-online" autofocus>Cancel</button>
+        <button type="button" id="approve-online">Send question</button>
+      </div>
     </dialog>
     <script type="module" src="/src/main.ts"></script>
   </body>

@@ -1,10 +1,10 @@
 # SANA
 
-SANA is a Windows desktop assistant project for voice control with local speech processing and deterministic commands. The current desktop shell has a reactive orb, tray controls, and a local launch greeting. Microphone capture and spoken commands are still in development.
+SANA is a Windows desktop assistant with a reactive orb, local speech processing, and deterministic commands. Enable the microphone in Settings, then say “Sana” followed by a command. Background listening requires its own opt-in. The tray shows microphone state and provides Pause and Quit.
 
 The Phase Zero experiment uses optional Sign in with ChatGPT and an eligible ChatGPT plan over the network. Local commands are designed to work offline. SANA uses no local general-purpose language model or separate OpenAI API key. ChatGPT account history and memories are outside the integration's access.
 
-Background wake listening will require a separate opt-in. The main window and tray will show listening status and provide Pause and Quit. Filesystem access will be read-only by default and limited to folders the user selects.
+Try “what time is it,” “calculate 18 times 24,” “open Calculator,” or “find README” after choosing a folder. Local commands, notes, and reminders work offline. An online question requires ChatGPT plan authorization, an enabled connection, and confirmation for that turn. Approved folder search is read-only and returns names from chosen folders.
 
 ## Development
 
@@ -14,11 +14,11 @@ Run the repository foundation check from the repository root on Windows:
 pwsh -NoProfile -File scripts/check-foundation.ps1
 ```
 
-See [architecture](docs/ARCHITECTURE.md), [threat model](docs/THREAT_MODEL.md), [Phase Zero run instructions](docs/AUTH.md), and [milestone status](docs/PROGRESS.md).
+See [architecture](docs/ARCHITECTURE.md), [privacy](docs/PRIVACY.md), [security](docs/SECURITY.md), [Phase Zero run instructions](docs/AUTH.md), and [milestone status](docs/PROGRESS.md).
 
-### Windows desktop shell
+### Windows development and release
 
-The shell uses Node.js 22, npm 10, Tauri 2.13, Rust 1.100.1 with the MSVC target, the Windows C++ Build Tools, and WebView2. Windows PowerShell and an installed system voice provide test speech. [Tauri's Windows prerequisites](https://v2.tauri.app/start/prerequisites/#windows).
+The desktop uses Node.js 22, npm 10, Tauri 2.13, Rust 1.100.1 with the MSVC target, the Windows C++ Build Tools, and WebView2. Windows PowerShell and an installed system voice provide playback. [Tauri's Windows prerequisites](https://v2.tauri.app/start/prerequisites/#windows).
 
 From `apps/desktop`:
 
@@ -28,4 +28,8 @@ npm run build
 cargo build --release --manifest-path src-tauri/Cargo.toml --locked --features tauri/custom-protocol
 ```
 
-The executable is at `src-tauri/target/release/sana-desktop.exe`. Closing the window hides it. Use the SANA tray menu to reopen or quit. The shell does not request microphone permissions, connect to OpenAI, or download speech models.
+The executable is at `src-tauri/target/release/sana-desktop.exe`. Closing the window hides it. Use the SANA tray menu to reopen or quit. See [release build instructions](docs/RELEASE.md) for staged resources and the NSIS installer.
+
+Install local speech assets in Settings before enabling the wake listener. The 134,044,444-byte download contains the keyword detector, Whisper speech transcription and Silero voice activity detection. All three run locally. [Asset sizes and checksums](docs/VOICE.md).
+
+Wake accuracy on real devices and Tamil and Tanglish recognition remain under evaluation. The optional Tamil mode is experimental. Windows voices determine available speech output languages. [Speech benchmark](docs/STT_BENCHMARK.md).
