@@ -1,16 +1,23 @@
 # Progress
 
+## 2026-12-04 · M2 desktop shell · `sana/m2-desktop-shell`
+
+- Built the Tauri 2.13 Windows executable with Rust 1.100.1, Node 22.15.0, npm 10.9.2, and the MSVC toolchain.
+- Verified the native window, reactive orb, transition from Speaking to Ready, voice-status dialog, and close-to-tray behaviour on Windows. The greeting uses the installed voice and speaks “Innaiku enna solve panna porom??” once after the UI connects.
+- The commit containing this entry is the shell checkpoint. Microphone capture, wake integration, speech recognition, and spoken command execution are still pending.
+
 ## 2026-12-04 · M2 wake evaluation · `sana/m2-wake-evaluation`
 
 - Ran the offline sherpa-onnx benchmark over 30 Windows-generated fixtures. [Results and limits](MODEL_EVALUATION.md).
 - Benchmark found a false-activation versus missed-wake trade-off. Background wake remains disabled while the candidate is evaluated further. No private recordings, models, or samples were committed.
+- Published commit `3449c323b270bb7abbe0772dd882c3a3b9799fa9`. [Windows Actions run passed](https://github.com/Kanishkar843/SANA/actions/runs/47267984591).
 
 ## 2026-12-04 · M1 live gate · `sana/m1-phase-zero`
 
 - The registered account completed a real streamed Responses turn using ChatGPT plan authorization. The Windows speech process completed playback. A second live stream was interrupted after text arrived.
 - An explicit refresh succeeded. The renewed credential completed the live proof and cancellation again. Confirmed revocation and quota failure paths use mock tests. The live grant was preserved.
 - Seven local tests passed, including signed nonce and expiry, refresh rotation, terminal refresh failure, usage limit, and stream validation. [The original M1 Windows CI run passed](https://github.com/Kanishkar843/SANA/actions/runs/47266879621).
-- Uses direct Responses over HTTP. The proof does not launch app-server. The commit containing this entry captures the missing-header regression fix.
+- Uses direct Responses over HTTPS. The proof does not launch app-server. Published fix `4d225530d0b22d139f6bfbc07bf7bb7b2593da16`. [Windows Actions run passed](https://github.com/Kanishkar843/SANA/actions/runs/47267364341).
 
 ## 2026-12-04 · M1 proof implementation · `sana/m1-phase-zero`
 

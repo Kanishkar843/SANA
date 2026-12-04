@@ -1,6 +1,6 @@
 # Architecture
 
-SANA is a local-first Windows assistant. The foreground window will have a blue reactive orb and optional captions. Settings handle permissions and accessibility. The tray controls the background listener and shows its status. Draft desktop stack is Tauri, Rust, and TypeScript, pending startup, rendering, and Windows audio validation.
+SANA is a local-first Windows assistant. The current shell uses Tauri, Rust, and TypeScript and renders a blue particle orb in a 2D canvas. Its motion responds to local speech state and stops when the page is hidden or the user selects reduced motion. Permission settings, captions, and tray listener control belong to the voice pipeline milestone. Startup, rendering, and audio performance remain to be measured.
 
 ## Voice and intent
 
@@ -12,7 +12,7 @@ The state owner publishes booting, auth required, idle, wake listening, activate
 
 Typed commands cover time/date, arithmetic, allow-listed app launch, approved file search, notes, reminders, settings, and diagnostics. Ambiguity produces a short clarification. SQLite holds settings, history, notes, reminders, and audit events with category-level deletion, export, and retention. A local policy boundary checks canonical containment and approval independently of any remote response.
 
-Phase Zero uses the direct documented Responses stream with a fixed harmless test question and no tools. Online reasoning remains disabled in the product until real inference, cancellation, and local speech are demonstrated. Production would send only necessary SANA history and consented private content. A cited news briefing would use dated credible sources and make cache age and offline status visible.
+Phase Zero passed using the direct documented Responses stream with a fixed test question and no tools. The proof remains standalone while the desktop voice pipeline develops. Production would send only necessary SANA history and consented private content. A cited news briefing would use dated credible sources and make cache age and offline status visible.
 
 ## Measurements
 
