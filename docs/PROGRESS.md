@@ -1,5 +1,12 @@
 # Progress
 
+## 2026-12-04 · M1 live gate · `sana/m1-phase-zero`
+
+- The registered account completed a real streamed Responses turn using ChatGPT plan authorization. The Windows speech process completed playback. A second live stream was interrupted after text arrived.
+- An explicit refresh succeeded. The renewed credential completed the live proof and cancellation again. Confirmed revocation and quota failure paths use mock tests. The live grant was preserved.
+- Seven local tests passed, including signed nonce and expiry, refresh rotation, terminal refresh failure, usage limit, and stream validation. [The original M1 Windows CI run passed](https://github.com/Kanishkar843/SANA/actions/runs/47266879621).
+- Uses direct Responses over HTTP. The proof does not launch app-server. The commit containing this entry captures the missing-header regression fix.
+
 ## 2026-12-04 · M1 proof implementation · `sana/m1-phase-zero`
 
 - Added a Windows proof for documented dynamic registration, DPAPI credential protection, direct streamed Responses, local test speech, and cancellation. The commit containing this entry is the implementation checkpoint.

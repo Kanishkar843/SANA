@@ -136,13 +136,8 @@ function updateTokens(profile, payload, requireNewGrant = false) {
   };
 }
 
-export async function signIn(hostId, previous, signal) {
-  const flow = await authorize(hostId, previous, signal);
-  const payload = await token({
-    grant_type: 'authorization_code', client_id: flow.client, code: flow.code,
-    code_verifier: flow.verifier, redirect_uri: flow.redirect,
-  }, signal);
-  const { payload: identity } = await jwtVerify(payload.id_token, signingKeys, {
+export async function checkedIdentity(idToken, flow, previous, keys = signingKeys) {
+  const { payload: identity } = await jwtVerify(idToken, keys, {
     issuer, audience: flow.client, algorithms: ['RS256'],
     requiredClaims: ['sub', 'exp', 'iat', 'nonce'], clockTolerance: 5,
   }).catch(() => { throw new Error('Could not verify the OpenAI ID token.'); });
@@ -150,6 +145,16 @@ export async function signIn(hostId, previous, signal) {
       (previous && previous.subject !== identity.sub)) {
     throw new Error('OAuth identity or nonce mismatch.');
   }
+  return identity;
+}
+
+export async function signIn(hostId, previous, signal) {
+  const flow = await authorize(hostId, previous, signal);
+  const payload = await token({
+    grant_type: 'authorization_code', client_id: flow.client, code: flow.code,
+    code_verifier: flow.verifier, redirect_uri: flow.redirect,
+  }, signal);
+  const identity = await checkedIdentity(payload.id_token, flow, previous);
   return updateTokens({ client: flow.client, subject: identity.sub, id: payload.id_token }, payload, true);
 }
 

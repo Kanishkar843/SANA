@@ -1,3 +1,5 @@
 # Blockers
 
-Live Phase Zero needs interactive consent in the user's browser. The proof has opened the browser consent flow and is awaiting the callback. Account eligibility, successful live inference, and live cancellation remain unverified. Offline callback, stream, DPAPI, and speech checks passed.
+## Phase Zero · resolved
+
+The first authorised request failed locally with `OpenAI returned an unexpected inference response type.` A diagnostic retry reported `Unexpected inference response (HTTP 200, missing or invalid).` The parser initially required a content-type header. Allowing an absent header while requiring valid stream events and `response.completed` resolved the failure. The live proof completed, stopped a second stream mid-response, and repeated both checks after token renewal.

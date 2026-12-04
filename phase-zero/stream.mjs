@@ -58,12 +58,21 @@ export async function readEvents(body, signal, onText) {
 export async function infer(access, model, history, signal, onText) {
   const response = await request(`${endpoint}/responses`, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${access}`, 'Content-Type': 'application/json' },
+    headers: {
+      Authorization: `Bearer ${access}`,
+      'Content-Type': 'application/json',
+      Accept: 'text/event-stream',
+    },
     body: JSON.stringify({ model, input: history, store: false, stream: true }),
     signal,
   }, 'Inference');
-  if (!response.headers.get('content-type')?.includes('text/event-stream')) {
-    throw new Error('OpenAI returned an unexpected inference response type.');
+  const media = response.headers.get('content-type')?.split(';')[0].trim().toLowerCase();
+  if (media && media !== 'text/event-stream') {
+    await response.body?.cancel();
+    const safeMedia = /^[a-z0-9!#$&^_.+-]+\/[a-z0-9!#$&^_.+-]+$/u.test(media ?? '') ? media : 'missing or invalid';
+    const requestId = response.headers.get('x-request-id');
+    const safeId = /^req_[a-z0-9_]{1,128}$/i.test(requestId ?? '') ? ` [${requestId}]` : '';
+    throw new Error(`Unexpected inference response (HTTP ${response.status}, ${safeMedia})${safeId}.`);
   }
   return readEvents(response.body, signal, onText);
 }
