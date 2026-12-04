@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+node_modules/
+target/
+dist/
+__pycache__/
+.venv/
+/local-data/
+/models/
+/benchmarks/samples/
+*.db
+*.sqlite*
+*.wav
+*.mp3
+*.onnx
+*.gguf
