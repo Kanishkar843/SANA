@@ -3,3 +3,4 @@
 ## Unreleased
 
 - Added the Windows milestone workflow, initial architecture and threat model, and the Phase Zero acceptance criteria.
+- Verified live Windows Sign in with ChatGPT, Responses streaming, local test speech, stream cancellation, and credential renewal.

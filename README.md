@@ -14,4 +14,4 @@ Run the repository foundation check from the repository root on Windows:
 pwsh -NoProfile -File scripts/check-foundation.ps1
 ```
 
-See [architecture](docs/ARCHITECTURE.md), [threat model](docs/THREAT_MODEL.md), [authentication](docs/AUTH.md), and [milestone status](docs/PROGRESS.md).
+See [architecture](docs/ARCHITECTURE.md), [threat model](docs/THREAT_MODEL.md), [Phase Zero run instructions](docs/AUTH.md), and [milestone status](docs/PROGRESS.md).

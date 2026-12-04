@@ -1,3 +1,5 @@
 # Blockers
 
-Live Phase Zero needs interactive consent in the user's browser. The official route is documented. Account eligibility and completed inference are pending actual execution. There is no observed provider error at the repository foundation milestone.
+## Phase Zero · resolved
+
+The first authorised request failed locally with `OpenAI returned an unexpected inference response type.` A diagnostic retry reported `Unexpected inference response (HTTP 200, missing or invalid).` The parser initially required a content-type header. Allowing an absent header while requiring valid stream events and `response.completed` resolved the failure. The live proof completed, stopped a second stream mid-response, and repeated both checks after token renewal.
