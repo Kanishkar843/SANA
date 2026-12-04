@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#080d17">
+    <title>SANA</title>
+  </head>
+  <body>
+    <main class="shell">
+      <header>
+        <h1>SANA</h1>
+        <button class="status-button" type="button" aria-haspopup="dialog" id="open-status">
+          <span aria-hidden="true"></span>Microphone off
+        </button>
+      </header>
+      <div class="visual" aria-hidden="true">
+        <canvas id="orb" width="440" height="440"></canvas>
+      </div>
+      <p class="phase" id="phase" role="status">Starting</p>
+    </main>
+    <dialog aria-labelledby="status-heading">
+      <h2 id="status-heading">Voice status</h2>
+      <p>Microphone access is off. This build can play the launch greeting using a Windows voice.</p>
+      <p>Online reasoning is off in this desktop build.</p>
+      <form method="dialog"><button type="submit">Close</button></form>
+    </dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
