@@ -43,12 +43,15 @@ pub enum VoiceEvent {
     Partial(String),
     Transcript(String),
     PlaybackCancelled,
+    Recovering(String),
+    Busy,
     Error(String),
 }
 
 pub struct VoiceConfig {
     pub models: PathBuf,
     pub wake_threshold: f32,
+    pub language: &'static str,
 }
 
 #[derive(Default)]
@@ -178,13 +181,14 @@ fn create_vad(models: &Path) -> Result<VoiceActivityDetector, String> {
         .ok_or_else(|| "Could not load the local voice activity model.".into())
 }
 
-fn create_recognizer(models: &Path) -> Result<OfflineRecognizer, String> {
-    let path = models.join(WHISPER);
+fn create_recognizer(settings: &VoiceConfig) -> Result<OfflineRecognizer, String> {
+    let path = settings.models.join(WHISPER);
     let mut config = OfflineRecognizerConfig::default();
     config.model_config.whisper = OfflineWhisperModelConfig {
         encoder: Some(model_path(&path.join("tiny-encoder.int8.onnx"))?),
         decoder: Some(model_path(&path.join("tiny-decoder.int8.onnx"))?),
         task: Some("transcribe".into()),
+        language: matches!(settings.language, "en" | "ta").then(|| settings.language.to_owned()),
         ..Default::default()
     };
     config.model_config.tokens = Some(model_path(&path.join("tiny-tokens.txt"))?);
@@ -194,8 +198,11 @@ fn create_recognizer(models: &Path) -> Result<OfflineRecognizer, String> {
         .ok_or_else(|| "Could not load the multilingual Whisper model.".into())
 }
 
-fn recognize(recognizer: &OfflineRecognizer, samples: &[f32]) -> String {
+fn recognize(recognizer: &OfflineRecognizer, samples: &[f32], language: &str) -> String {
     let stream = recognizer.create_stream();
+    if language == "ta" {
+        stream.set_option("max_tokens_per_second", "12");
+    }
     stream.accept_waveform(SAMPLE_RATE, samples);
     recognizer.decode(&stream);
     stream
@@ -233,7 +240,8 @@ fn run(
 ) -> Result<(), String> {
     let keyword = create_keyword(&config)?;
     let vad = create_vad(&config.models)?;
-    let recognizer = create_recognizer(&config.models)?;
+    let recognizer = create_recognizer(&config)?;
+    let language = config.language;
     let (send, work) = mpsc::sync_channel::<CommandAudio>(1);
     let latest_partial = Arc::new(Mutex::<Option<CommandAudio>>::new(None));
     let asr_partial = Arc::clone(&latest_partial);
@@ -263,7 +271,7 @@ fn run(
             if !current() {
                 continue;
             }
-            let transcript = recognize(&recognizer, &audio.samples);
+            let transcript = recognize(&recognizer, &audio.samples, language);
             if current() {
                 let text = command_text(&transcript).to_owned();
                 if partial {
@@ -299,7 +307,7 @@ fn run(
         if let Err(error) = end {
             if last_error.as_ref() != Some(&error) {
                 last_error = Some(error.clone());
-                let _ = events.send(VoiceEvent::Error(error));
+                let _ = events.send(VoiceEvent::Recovering(error));
             }
             for _ in 0..20 {
                 if control.stopped.load(Ordering::Acquire) {
@@ -616,9 +624,7 @@ impl<'a> Capture<'a> {
             generation,
             samples,
         }) {
-            self.emit(VoiceEvent::Error(
-                "Speech recognition is busy. Say Sana again.".into(),
-            ));
+            self.emit(VoiceEvent::Busy);
             self.emit(VoiceEvent::Armed);
         }
     }
@@ -681,11 +687,12 @@ mod tests {
         let config = VoiceConfig {
             models,
             wake_threshold: 0.15,
+            language: "auto",
         };
         let model_load = Instant::now();
         let keyword = create_keyword(&config).unwrap();
         let vad = create_vad(&config.models).unwrap();
-        let recognizer = create_recognizer(&config.models).unwrap();
+        let recognizer = create_recognizer(&config).unwrap();
         let load_ms = model_load.elapsed().as_millis();
         let (audio, queued) = mpsc::sync_channel(1);
         let (events, received) = mpsc::channel();
@@ -716,7 +723,7 @@ mod tests {
         ));
         let speech = queued.try_recv().expect("detected command waveform");
         let started_asr = Instant::now();
-        let transcript = recognize(&recognizer, &speech.samples);
+        let transcript = recognize(&recognizer, &speech.samples, config.language);
         let asr_ms = started_asr.elapsed().as_millis();
         assert!(
             transcript.to_lowercase().contains("calculator"),

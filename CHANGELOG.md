@@ -6,3 +6,5 @@
 - Verified live Windows Sign in with ChatGPT, Responses streaming, local test speech, stream cancellation, and credential renewal.
 - Added a reproducible local wake-word benchmark and measured the first sherpa-onnx candidate.
 - Built the Windows desktop shell with a reactive blue orb, local launch speech, and tray controls.
+- Integrated explicit WASAPI microphone opt-in, local wake and transcription, deterministic tools with SQLite, consented ChatGPT reasoning, cited news, and Windows installer packaging.
+- Added speech quality measurements and marked Tamil recognition experimental.

@@ -5,6 +5,8 @@ node_modules/
 target/
 dist/
 /apps/desktop/src-tauri/gen/
+/apps/desktop/src-tauri/runtime/*
+!/apps/desktop/src-tauri/runtime/README.txt
 __pycache__/
 .venv/
 /local-data/
