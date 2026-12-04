@@ -18,3 +18,13 @@ jobs:
       - name: Validate foundation
         shell: pwsh
         run: ./scripts/check-foundation.ps1
+      - uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903 # v6.0.0
+        with:
+          node-version: '22'
+      - name: Validate Phase Zero without credentials
+        working-directory: phase-zero
+        shell: pwsh
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm test

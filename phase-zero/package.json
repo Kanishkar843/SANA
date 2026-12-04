@@ -1,0 +1,11 @@
+{
+  "name": "sana-phase-zero",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "proof": "node main.mjs"
+  },
+  "engines": { "node": ">=22" },
+  "dependencies": { "jose": "6.2.19" }
+}
