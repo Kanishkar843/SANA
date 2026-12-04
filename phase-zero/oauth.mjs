@@ -56,11 +56,11 @@ export function parseCallback(params, expectedState, previousClient) {
   return { code, client };
 }
 
-async function authorize(hostId, previous, signal) {
+async function authorize(hostId, previous, signal, onBrowser) {
   const state = randomBytes(32).toString('base64url');
   const nonce = randomBytes(32).toString('base64url');
   const verifier = randomBytes(48).toString('base64url');
-  const server = createServer();
+  const server = createServer({ headersTimeout: 5_000, requestTimeout: 10_000 });
   server.listen(0, '127.0.0.1');
   try {
     await once(server, 'listening', { signal });
@@ -87,7 +87,8 @@ async function authorize(hostId, previous, signal) {
       res.setHeader('Cache-Control', 'no-store');
       res.setHeader('Referrer-Policy', 'no-referrer');
       res.setHeader('Connection', 'close');
-      if (req.method !== 'GET' || !req.url?.startsWith(callbackPath + '?')) {
+      if (req.headers.host !== new URL(redirect).host || req.method !== 'GET' ||
+          !req.url?.startsWith(callbackPath + '?')) {
         res.writeHead(404).end();
         return;
       }
@@ -98,16 +99,20 @@ async function authorize(hostId, previous, signal) {
         server.emit('oauth-result', { result });
       } catch (error) {
         res.writeHead(400).end('SANA rejected the sign-in callback.');
-        server.emit('oauth-result', { error });
+        if (error.message !== 'OAuth state mismatch.' &&
+            error.message !== 'Duplicate OAuth callback parameter.') {
+          server.emit('oauth-result', { error });
+        }
       }
     });
-    console.log('Continue with ChatGPT in your browser. Review the optional ChatGPT plan permission.');
     await windowsCall('browser', url.href);
+    onBrowser();
     const [{ result, error }] = await callback;
     if (error) throw error;
     return { ...result, redirect, nonce, verifier };
   } finally {
     server.close();
+    server.closeAllConnections();
   }
 }
 
@@ -148,8 +153,10 @@ export async function checkedIdentity(idToken, flow, previous, keys = signingKey
   return identity;
 }
 
-export async function signIn(hostId, previous, signal) {
-  const flow = await authorize(hostId, previous, signal);
+export async function signIn(hostId, previous, signal, onBrowser = () => {
+  console.log('Continue with ChatGPT in your browser. Review the optional ChatGPT plan permission.');
+}) {
+  const flow = await authorize(hostId, previous, signal, onBrowser);
   const payload = await token({
     grant_type: 'authorization_code', client_id: flow.client, code: flow.code,
     code_verifier: flow.verifier, redirect_uri: flow.redirect,
