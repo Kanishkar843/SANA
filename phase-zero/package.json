@@ -4,8 +4,13 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "proof": "node main.mjs"
+    "proof": "node main.mjs",
+    "bundle:desktop": "node build-desktop.mjs"
   },
   "engines": { "node": ">=22" },
-  "dependencies": { "jose": "6.2.19" }
+  "dependencies": {
+    "fast-xml-parser": "5.12.1",
+    "jose": "6.2.19"
+  },
+  "devDependencies": { "esbuild": "0.28.2" }
 }

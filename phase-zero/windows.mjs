@@ -7,7 +7,14 @@ const script = fileURLToPath(new URL('./windows.ps1', import.meta.url));
 
 export function windowsHelper(mode) {
   const exe = join(process.env.SystemRoot, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
-  const child = spawn(exe, ['-NoProfile', '-NonInteractive', '-File', script, mode], {
+  const modes = ['protect', 'unprotect', 'browser', 'speak'];
+  if (!modes.includes(mode)) throw new Error('Unknown Windows helper operation.');
+  let command = ['-File', script, mode];
+  if (typeof SANA_WINDOWS_HELPER === 'string') {
+    const source = `& {\n${SANA_WINDOWS_HELPER}\n} -Mode '${mode}'`;
+    command = ['-EncodedCommand', Buffer.from(source, 'utf16le').toString('base64')];
+  }
+  const child = spawn(exe, ['-NoProfile', '-NonInteractive', ...command], {
     windowsHide: true,
     stdio: ['pipe', 'pipe', 'ignore'],
   });

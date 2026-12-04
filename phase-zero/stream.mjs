@@ -55,7 +55,7 @@ export async function readEvents(body, signal, onText) {
   throw new Error('Inference stream ended before response.completed.');
 }
 
-export async function infer(access, model, history, signal, onText) {
+export async function infer(access, model, history, signal, onText, { instructions } = {}) {
   const response = await request(`${endpoint}/responses`, {
     method: 'POST',
     headers: {
@@ -63,7 +63,7 @@ export async function infer(access, model, history, signal, onText) {
       'Content-Type': 'application/json',
       Accept: 'text/event-stream',
     },
-    body: JSON.stringify({ model, input: history, store: false, stream: true }),
+    body: JSON.stringify({ model, input: history, store: false, stream: true, instructions }),
     signal,
   }, 'Inference');
   const media = response.headers.get('content-type')?.split(';')[0].trim().toLowerCase();
