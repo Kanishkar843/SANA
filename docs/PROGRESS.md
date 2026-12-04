@@ -1,5 +1,10 @@
 # Progress
 
+## 2026-12-04 · M2 wake evaluation · `sana/m2-wake-evaluation`
+
+- Ran the offline sherpa-onnx benchmark over 30 Windows-generated fixtures. [Results and limits](MODEL_EVALUATION.md).
+- Benchmark found a false-activation versus missed-wake trade-off. Background wake remains disabled while the candidate is evaluated further. No private recordings, models, or samples were committed.
+
 ## 2026-12-04 · M1 live gate · `sana/m1-phase-zero`
 
 - The registered account completed a real streamed Responses turn using ChatGPT plan authorization. The Windows speech process completed playback. A second live stream was interrupted after text arrived.
