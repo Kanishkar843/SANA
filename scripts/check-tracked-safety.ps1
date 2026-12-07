@@ -38,12 +38,14 @@ foreach ($rule in $artifactRules.GetEnumerator()) {
 }
 
 foreach ($rule in $secretRules.GetEnumerator()) {
-    git -C $Repository grep --cached --quiet --no-textconv --text --extended-regexp -e $rule.Value -- 2>$null
-    switch ($LASTEXITCODE) {
-        0 { $findings.Add($rule.Key) }
-        1 { }
-        default { throw "The credential scan could not complete the '$($rule.Key)' check." }
+    $diagnostic = @(git -C $Repository grep --cached --quiet --no-textconv --text --extended-regexp -e $rule.Value -- 2>&1)
+    $grepStatus = $LASTEXITCODE
+    # Quiet mode emits no matches. Git can still return 1 and print a read
+    # error, so a clean no-match requires both status 1 and no diagnostics.
+    if ($diagnostic.Count -gt 0 -or $grepStatus -notin @(0, 1)) {
+        throw "The credential scan could not complete the '$($rule.Key)' check."
     }
+    if ($grepStatus -eq 0) { $findings.Add($rule.Key) }
 }
 
 if ($findings.Count -gt 0) {
@@ -51,3 +53,6 @@ if ($findings.Count -gt 0) {
 }
 
 Write-Output 'Tracked-file safety check passed.'
+# git grep uses 1 for no matches. Report the validated script result to callers
+# that propagate the last native exit status, including the Actions pwsh wrapper.
+exit 0

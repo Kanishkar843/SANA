@@ -21,6 +21,9 @@ jobs:
         run: |
           ./scripts/check-foundation.ps1
           ./scripts/check-tracked-safety.ps1
+      - name: Exercise safety scanner exit codes
+        shell: pwsh
+        run: ./scripts/test-tracked-safety.ps1
       - uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903 # v6.0.0
         with:
           node-version: '22'
@@ -76,7 +79,7 @@ jobs:
       - working-directory: apps/desktop
         run: npm ci --no-audit --no-fund
       - working-directory: apps/desktop
-        run: node node_modules/@tauri-apps/cli/tauri.js build --bundles nsis
+        run: node node_modules/@tauri-apps/cli/tauri.js build --bundles nsis -- --locked
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: SANA-Windows-x64-unsigned
