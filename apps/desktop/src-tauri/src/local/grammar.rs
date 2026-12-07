@@ -53,17 +53,39 @@ pub(super) fn parse(transcript: &str) -> Option<Intent<'_>> {
         .unwrap_or(transcript);
     let lower = transcript.to_lowercase();
     let exact = match lower.as_str() {
-        "time" | "what time is it" | "current time" | "what is the time" => Intent::Time,
-        "date" | "what is the date" | "what is today's date" | "today's date" => Intent::Date,
-        "open calculator" | "launch calculator" | "open the calculator" => {
-            Intent::Launch(App::Calculator)
-        }
+        "time"
+        | "what time is it"
+        | "what time is it now"
+        | "current time"
+        | "what is the time"
+        | "இப்போது நேரம் என்ன"
+        | "நேரம் என்ன"
+        | "time என்ன"
+        | "time enna" => Intent::Time,
+        "date"
+        | "what is the date"
+        | "what is today's date"
+        | "today's date"
+        | "இன்றைய தேதி என்ன"
+        | "தேதி என்ன"
+        | "date என்ன"
+        | "date enna" => Intent::Date,
+        "open calculator"
+        | "launch calculator"
+        | "open the calculator"
+        | "கால்குலேட்டரை திற"
+        | "கால்குலேட்டரை திறந்து விடு"
+        | "calculator திற"
+        | "calculator திறந்து விடு"
+        | "calculator open pannu" => Intent::Launch(App::Calculator),
         "open notepad" | "launch notepad" => Intent::Launch(App::Notepad),
         "open paint" | "launch paint" => Intent::Launch(App::Paint),
         "open my approved folder" | "open approved folder" | "open my approved project folder" => {
             Intent::OpenFolder
         }
-        "read my note" | "read my latest note" | "read note" => Intent::ReadNote,
+        "read my note" | "read my latest note" | "read note" | "என் குறிப்பை படி" => {
+            Intent::ReadNote
+        }
         "read reminders" | "read my reminders" | "list reminders" | "what are my reminders" => {
             Intent::ReadReminders
         }
@@ -72,7 +94,13 @@ pub(super) fn parse(transcript: &str) -> Option<Intent<'_>> {
             if let Some(expression) = ascii_prefix(transcript, "calculate ") {
                 return Some(Intent::Calculate(expression));
             }
-            for prefix in ["take a note ", "create a note ", "make a note ", "note "] {
+            for prefix in [
+                "take a note ",
+                "create a note ",
+                "make a note ",
+                "note ",
+                "குறிப்பு ",
+            ] {
                 if let Some(text) = ascii_prefix(transcript, prefix) {
                     return Some(Intent::AddNote(
                         text.trim_start_matches([':', ',']).trim_start(),
@@ -82,7 +110,9 @@ pub(super) fn parse(transcript: &str) -> Option<Intent<'_>> {
             if let Some(instruction) = ascii_prefix(transcript, "remind me in ") {
                 return Some(Intent::AddReminder(instruction));
             }
-            if let Some(query) = ascii_prefix(transcript, "find ") {
+            if let Some(query) = ascii_prefix(transcript, "find ")
+                .or_else(|| transcript.strip_prefix("கண்டுபிடி ").map(str::trim_start))
+            {
                 for suffix in [
                     " in my approved project folder",
                     " in my approved folder",

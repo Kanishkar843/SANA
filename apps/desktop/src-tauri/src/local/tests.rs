@@ -8,6 +8,32 @@ fn memory() -> Local {
 }
 
 #[test]
+fn routes_exact_tamil_and_code_switched_phrases_without_widening_app_access() {
+    use super::grammar::{parse, App, Intent};
+
+    assert!(matches!(parse("இப்போது நேரம் என்ன?"), Some(Intent::Time)));
+    assert!(matches!(parse("date என்ன"), Some(Intent::Date)));
+    assert!(matches!(
+        parse("calculator திறந்து விடு"),
+        Some(Intent::Launch(App::Calculator))
+    ));
+    assert!(matches!(
+        parse("கண்டுபிடி README"),
+        Some(Intent::Search("README"))
+    ));
+    assert!(parse("powershell திறந்து விடு").is_none());
+    assert!(parse("calculator open pannu and delete file").is_none());
+
+    let mut local = memory();
+    assert!(local.route("குறிப்பு தமிழ் பயிற்சி").unwrap().is_some());
+    assert!(local
+        .route("என் குறிப்பை படி")
+        .unwrap()
+        .unwrap()
+        .contains("தமிழ் பயிற்சி"));
+}
+
+#[test]
 fn routes_only_recognized_commands_and_checks_arithmetic() {
     let mut local = memory();
     assert_eq!(

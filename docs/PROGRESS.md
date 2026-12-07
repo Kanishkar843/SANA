@@ -1,5 +1,12 @@
 # Progress
 
+## 2026-12-07 · Main-only consolidation and Windows validation
+
+- Verified a full Git bundle and separate uncommitted-work archive before cleanup. Consolidated all original implementation and workstream commits without changing the integration tree. Closed the superseded pull requests after verifying their tips on `origin/main`. Only `main` remains locally and remotely.
+- Reproduced the Actions PowerShell exit-status bug and added tests for a clean index, prohibited files, a dummy token, missing repositories, an invalid index, and a staged blob read error. The fix is `b05d182`.
+- Verified foundation, desktop, and installer jobs in [manual Windows run 47751058262](https://github.com/Kanishkar843/SANA/actions/runs/47751058262). Also ran 10 native tests, 12 bridge tests, a dependency audit, and install/uninstall against a local unsigned build.
+- Added tested Tamil and Tanglish aliases for selected deterministic commands. The original recognizer remains the default while multilingual ASR quality is evaluated. [Speech results](STT_BENCHMARK.md).
+
 ## 2026-12-04 · Integrated Windows release candidate · `sana/v1-integration`
 
 - Integrated WASAPI capture, local wake/VAD/STT, SQLite commands and data controls, optional ChatGPT and sourced news, plus an x64 NSIS build path. Browser authorization remains separate from the desktop and each online question requires approval.

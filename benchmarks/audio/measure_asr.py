@@ -81,9 +81,9 @@ def measure(model, clips, args):
         )
     else:
         recognizer = sherpa_onnx.OfflineRecognizer.from_whisper(
-            encoder=str(model / "tiny-encoder.int8.onnx"),
-            decoder=str(model / "tiny-decoder.int8.onnx"),
-            tokens=str(model / "tiny-tokens.txt"),
+            encoder=str(model / f"{args.whisper_model}-encoder.int8.onnx"),
+            decoder=str(model / f"{args.whisper_model}-decoder.int8.onnx"),
+            tokens=str(model / f"{args.whisper_model}-tokens.txt"),
             language=args.force_language or "",
             task="transcribe",
             num_threads=args.threads,
@@ -134,6 +134,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", required=True, type=Path)
     parser.add_argument("--engine", choices=("whisper", "omnilingual"), default="whisper")
+    parser.add_argument("--whisper-model", choices=("tiny", "base", "small"), default="tiny")
     parser.add_argument("--manifest", required=True, type=Path)
     language_group = parser.add_mutually_exclusive_group()
     language_group.add_argument("--language-candidates", help="Optional Whisper language IDs, e.g. en,ta")
