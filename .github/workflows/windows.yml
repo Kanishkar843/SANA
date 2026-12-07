@@ -80,6 +80,11 @@ jobs:
         run: npm ci --no-audit --no-fund
       - working-directory: apps/desktop
         run: node node_modules/@tauri-apps/cli/tauri.js build --bundles nsis -- --locked
+      - name: Smoke-test per-user install and uninstall
+        run: |
+          $setup = @(Get-ChildItem -File apps/desktop/src-tauri/target/release/bundle/nsis/*-setup.exe)
+          if ($setup.Count -ne 1) { throw 'Expected one Windows installer.' }
+          ./scripts/test-windows-installer.ps1 -Installer $setup[0].FullName
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: SANA-Windows-x64-unsigned
