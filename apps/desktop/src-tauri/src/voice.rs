@@ -4,9 +4,9 @@ use cpal::{
     Device, DeviceId, FromSample, Sample, SampleFormat, SizedSample, Stream, StreamConfig,
 };
 use sherpa_onnx::{
-    KeywordSpotter, KeywordSpotterConfig, LinearResampler, OfflineRecognizer,
-    OfflineRecognizerConfig, OfflineWhisperModelConfig, OnlineStream, SileroVadModelConfig,
-    VadModelConfig, VoiceActivityDetector,
+    KeywordSpotter, KeywordSpotterConfig, LinearResampler, OfflineOmnilingualAsrCtcModelConfig,
+    OfflineRecognizer, OfflineRecognizerConfig, OfflineWhisperModelConfig, OnlineStream,
+    SileroVadModelConfig, VadModelConfig, VoiceActivityDetector,
 };
 use std::{
     collections::VecDeque,
@@ -29,6 +29,8 @@ const ENDPOINT: Duration = Duration::from_millis(390);
 const KWS: &str = "sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01";
 const WHISPER: &str = "sherpa-onnx-whisper-tiny";
 const SILERO: &str = "silero_vad.int8.onnx";
+const OMNI_MODEL: &str = "omni-asr-int8.onnx";
+const OMNI_TOKENS: &str = "omni-asr-tokens.txt";
 const KWS_ENCODER: &str = "encoder-epoch-12-avg-2-chunk-16-left-64.int8.onnx";
 const KWS_DECODER: &str = "decoder-epoch-12-avg-2-chunk-16-left-64.int8.onnx";
 const KWS_JOINER: &str = "joiner-epoch-12-avg-2-chunk-16-left-64.int8.onnx";
@@ -114,6 +116,13 @@ pub fn models_ready(models: &Path) -> bool {
     ) && models.join(SILERO).is_file()
 }
 
+pub fn omnilingual_ready(models: &Path) -> bool {
+    std::fs::metadata(models.join(OMNI_MODEL))
+        .is_ok_and(|file| file.is_file() && file.len() == 365_352_120)
+        && std::fs::metadata(models.join(OMNI_TOKENS))
+            .is_ok_and(|file| file.is_file() && file.len() == 86_423)
+}
+
 fn model_path(path: &Path) -> Result<String, String> {
     path.to_str()
         .map(str::to_owned)
@@ -128,6 +137,9 @@ pub fn start(config: VoiceConfig, events: Sender<VoiceEvent>) -> Result<VoiceCon
     }
     if !(0.1..=0.95).contains(&config.wake_threshold) {
         return Err("Wake threshold must be between 0.10 and 0.95.".into());
+    }
+    if config.language == "omni" && !omnilingual_ready(&config.models) {
+        return Err("Install the optional Tamil accuracy model first.".into());
     }
     let control = Arc::new(ControlState::default());
     let worker = Arc::clone(&control);
@@ -182,20 +194,28 @@ fn create_vad(models: &Path) -> Result<VoiceActivityDetector, String> {
 }
 
 fn create_recognizer(settings: &VoiceConfig) -> Result<OfflineRecognizer, String> {
-    let path = settings.models.join(WHISPER);
     let mut config = OfflineRecognizerConfig::default();
-    config.model_config.whisper = OfflineWhisperModelConfig {
-        encoder: Some(model_path(&path.join("tiny-encoder.int8.onnx"))?),
-        decoder: Some(model_path(&path.join("tiny-decoder.int8.onnx"))?),
-        task: Some("transcribe".into()),
-        language: matches!(settings.language, "en" | "ta").then(|| settings.language.to_owned()),
-        ..Default::default()
-    };
-    config.model_config.tokens = Some(model_path(&path.join("tiny-tokens.txt"))?);
+    if settings.language == "omni" {
+        config.model_config.omnilingual = OfflineOmnilingualAsrCtcModelConfig {
+            model: Some(model_path(&settings.models.join(OMNI_MODEL))?),
+        };
+        config.model_config.tokens = Some(model_path(&settings.models.join(OMNI_TOKENS))?);
+    } else {
+        let path = settings.models.join(WHISPER);
+        config.model_config.whisper = OfflineWhisperModelConfig {
+            encoder: Some(model_path(&path.join("tiny-encoder.int8.onnx"))?),
+            decoder: Some(model_path(&path.join("tiny-decoder.int8.onnx"))?),
+            task: Some("transcribe".into()),
+            language: matches!(settings.language, "en" | "ta")
+                .then(|| settings.language.to_owned()),
+            ..Default::default()
+        };
+        config.model_config.tokens = Some(model_path(&path.join("tiny-tokens.txt"))?);
+    }
     config.model_config.provider = Some("cpu".into());
     config.model_config.num_threads = 2;
     OfflineRecognizer::create(&config)
-        .ok_or_else(|| "Could not load the multilingual Whisper model.".into())
+        .ok_or_else(|| "Could not load the selected local speech recognizer.".into())
 }
 
 fn recognize(recognizer: &OfflineRecognizer, samples: &[f32], language: &str) -> String {
@@ -730,5 +750,25 @@ mod tests {
             "{transcript}"
         );
         println!("Local model load {load_ms} ms, fixture wake/VAD compute {detection_ms} ms, transcription {asr_ms} ms.");
+    }
+
+    #[test]
+    #[ignore = "needs the optional verified model and a public Tamil 16 kHz WAV"]
+    fn decodes_public_tamil_audio_with_the_optional_engine() {
+        let models =
+            PathBuf::from(std::env::var_os("SANA_TEST_OMNI_MODELS").expect("optional model path"));
+        let audio = std::env::var("SANA_TEST_OMNI_WAV").expect("public Tamil WAV path");
+        assert!(omnilingual_ready(&models));
+        let wave = sherpa_onnx::Wave::read(&audio).expect("public Tamil WAV");
+        let config = VoiceConfig {
+            models,
+            wake_threshold: 0.4,
+            language: "omni",
+        };
+        let model = create_recognizer(&config).expect("Omnilingual recognizer");
+        let transcript = recognize(&model, wave.samples(), config.language);
+        assert!(transcript
+            .chars()
+            .any(|letter| ('\u{0B80}'..='\u{0BFF}').contains(&letter)));
     }
 }

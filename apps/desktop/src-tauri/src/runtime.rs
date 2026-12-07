@@ -258,7 +258,11 @@ impl Runtime {
 
     pub fn update_assets_label(&mut self) {
         self.state.models = if voice::models_ready(&self.assets) {
-            "Local speech assets are installed.".into()
+            if voice::omnilingual_ready(&self.assets) {
+                "Local speech assets and the optional Tamil accuracy model are installed.".into()
+            } else {
+                "Local speech assets are installed.".into()
+            }
         } else {
             "Speech assets are required for the microphone. The installer shows download sizes and licenses.".into()
         };
@@ -330,6 +334,7 @@ impl Runtime {
             language: match self.state.settings.speech_language.as_str() {
                 "en" => "en",
                 "ta" => "ta",
+                "omni" => "omni",
                 _ => "auto",
             },
         };

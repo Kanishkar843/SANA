@@ -18,6 +18,8 @@ The app obtains public speech assets directly from the upstream sherpa-onnx GitH
 
 The total download is 134,044,444 bytes, about 128 MiB. GitHub did not supply a separate digest for the two model archives. Their checksums are from the tested upstream downloads. [sherpa-onnx runtime license](https://github.com/k2-fsa/sherpa-onnx/blob/master/LICENSE)
 
+The optional Tamil accuracy model adds 365,439,124 bytes including tokens and the upstream Apache-2.0 notice. Select it under Recognition language after installation. Keep the regular assets installed for wake detection and voice activity detection. The default recognizer remains Whisper Tiny. [Pinned optional model](https://huggingface.co/csukuangfj/sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12/tree/6abf1ece20cd2308bdb7d13cd78ec1c44fa4c094) · [Measured trade-offs](STT_BENCHMARK.md)
+
 ## Verification
 
 An offline test replayed the synthetic Windows utterance “Sana, open calculator.” through the same wake and VAD state machine used by the microphone. It observed Wake, Listening, and Transcribing, then decoded “calculator” with the packaged inference runtime. This was one synthetic test. Default wake threshold, real microphone latency, accents, acoustic conditions, and output feedback still need hardware testing.

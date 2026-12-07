@@ -6,6 +6,8 @@
 - Reproduced the Actions PowerShell exit-status bug and added tests for a clean index, prohibited files, a dummy token, missing repositories, an invalid index, and a staged blob read error. The fix is `b05d182`.
 - Verified foundation, desktop, and installer jobs in [manual Windows run 47751058262](https://github.com/Kanishkar843/SANA/actions/runs/47751058262). Also ran 10 native tests, 12 bridge tests, a dependency audit, and install/uninstall against a local unsigned build.
 - Added tested Tamil and Tanglish aliases for selected deterministic commands. The original recognizer remains the default while multilingual ASR quality is evaluated. [Speech results](STT_BENCHMARK.md).
+- [Run 47752398036](https://github.com/Kanishkar843/SANA/actions/runs/47752398036) passed the installer smoke test on a GitHub Windows runner.
+- Added an opt-in local Tamil CTC model after measuring it on the synthetic corpus and 24 licensed public recordings. The native Windows suite passed 13 tests including optional model decoding and extended-path handling. Human Tanglish and live device acceptance remain open.
 
 ## 2026-12-04 · Integrated Windows release candidate · `sana/v1-integration`
 

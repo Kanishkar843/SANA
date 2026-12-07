@@ -98,8 +98,11 @@ fn toggle_pause(app: AppHandle) -> Snapshot {
 #[tauri::command]
 fn set_speech_language(app: AppHandle, language: String) -> Snapshot {
     edit(&app, |current| {
-        if !matches!(language.as_str(), "auto" | "en" | "ta") {
+        if !matches!(language.as_str(), "auto" | "en" | "ta" | "omni") {
             return Err("That recognition language is unavailable.".into());
+        }
+        if language == "omni" && !voice::omnilingual_ready(&current.assets) {
+            return Err("Install the optional Tamil accuracy model first.".into());
         }
         let previous = std::mem::replace(&mut current.state.settings.speech_language, language);
         if let Err(error) = current.save() {
@@ -289,13 +292,23 @@ fn show_diagnostics(app: AppHandle) -> Snapshot {
 }
 
 #[tauri::command]
-async fn install_models(app: AppHandle) -> Snapshot {
-    let accepted = app.dialog().message(concat!(
+async fn install_models(app: AppHandle, omnilingual: bool) -> Snapshot {
+    let description = if omnilingual {
+        "Install the optional Tamil accuracy model (365,439,124 bytes)? The model is Apache-2.0, runs on this device, and is experimental. Install the regular speech assets for wake detection as well."
+    } else {
+        concat!(
         "Install 134,044,444 bytes of local speech assets from the official sherpa-onnx releases?\n\n",
         "GigaSpeech wake detector (17,626,723 bytes, Apache-2.0 archive metadata), ",
         "Whisper multilingual Tiny int8 (116,204,861 bytes, MIT), ",
         "and Silero VAD int8 (212,860 bytes, MIT). Download checksums are verified."
-    )).title("Install local speech assets").buttons(MessageDialogButtons::OkCancel).blocking_show();
+    )
+    };
+    let accepted = app
+        .dialog()
+        .message(description)
+        .title("Install local speech assets")
+        .buttons(MessageDialogButtons::OkCancel)
+        .blocking_show();
     edit(&app, |current| {
         if !accepted {
             return Ok(());
@@ -309,13 +322,18 @@ async fn install_models(app: AppHandle) -> Snapshot {
         }
         let root = std::env::var_os("SystemRoot").ok_or("Windows system folder is unavailable.")?;
         let exe = PathBuf::from(root).join("System32/WindowsPowerShell/v1.0/powershell.exe");
-        let child = Command::new(exe)
+        let mut command = Command::new(exe);
+        command
             .creation_flags(0x0800_0000)
             .args(["-NoProfile", "-NonInteractive", "-File"])
-            .arg(script)
+            .arg(bridge::child_script_path(&script))
             .arg("-ModelDirectory")
             .arg(&current.assets)
-            .arg("-AcceptDownload")
+            .arg("-AcceptDownload");
+        if omnilingual {
+            command.arg("-Omnilingual");
+        }
+        let child = command
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::null())

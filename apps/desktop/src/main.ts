@@ -228,11 +228,13 @@ const language = byId<HTMLSelectElement>('speech-language');
 language.addEventListener('change', () => void action('set_speech_language', { language: language.value }));
 for (const [element, command] of Object.entries({
   'pause-listening': 'toggle_pause', 'add-folder': 'choose_folder',
-  'install-models': 'install_models', 'remove-models': 'remove_models', signin: 'connect_chatgpt', 'refresh-news': 'refresh_news',
+  'remove-models': 'remove_models', signin: 'connect_chatgpt', 'refresh-news': 'refresh_news',
   'export-data': 'export_data', diagnostics: 'show_diagnostics',
 })) {
   byId(element).addEventListener('click', () => void action(command));
 }
+byId('install-models').addEventListener('click', () => void action('install_models', { omnilingual: false }));
+byId('install-tamil').addEventListener('click', () => void action('install_models', { omnilingual: true }));
 byId('clear-data').addEventListener('click', () => {
   const category = byId<HTMLSelectElement>('clear-category').value;
   void action('clear_data', { category });

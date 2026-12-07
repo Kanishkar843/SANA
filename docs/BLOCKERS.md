@@ -6,7 +6,7 @@ The first evaluated keyword model did not identify a threshold suitable for back
 
 ## Tamil and Tanglish validation
 
-Whisper multilingual Tiny is suitable for initial pipeline testing. Its word error rates on the synthetic Tamil and Tanglish sets are too high for release acceptance. Forcing Tamil improved one run to 95.45% WER. The Windows SAPI voices available on the test PC are English. A better speech model, opt-in speaker testing, and Tamil speech playback validation are required before labeling those languages production-ready. See [measured results](STT_BENCHMARK.md).
+Omnilingual CTC is available as an optional local model. It reached 46.53% WER on 12 public Tamil clips and 104.17% on the synthetic Tanglish set. No evaluated configuration meets a reliable multilingual release target. Live opt-in tests with Tamil and Tanglish speakers and Tamil speech playback validation remain open. The Windows SAPI voices available on the test PC are English. See [measured results](STT_BENCHMARK.md).
 
 ## Phase Zero · resolved
 

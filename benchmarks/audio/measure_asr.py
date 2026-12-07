@@ -108,7 +108,7 @@ def measure(model, clips, args):
             "language": item["language"],
             "reference_words": len(reference),
             "word_edits": edit_count(reference, words(result.text)),
-            "detected_language": result.lang.removeprefix("<|").removesuffix("|>"),
+            "detected_language": result.lang.removeprefix("<|").removesuffix("|>") or "unreported",
             "audio_ms": len(samples) * 1000 / SAMPLE_RATE,
             "decode_ms": round(elapsed, 2),
         }

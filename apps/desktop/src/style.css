@@ -86,6 +86,9 @@ dialog::backdrop { background: rgb(1 6 13 / 74%); }
 dialog h2 { margin: 0; font-size: 1.15rem; }
 dialog p { color: #b8c9dc; line-height: 1.45; }
 dialog form { display: flex; justify-content: end; }
+.settings-dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; }
+.settings-dialog .settings-content { overflow-y: auto; padding-inline-end: 0.45rem; }
+.settings-dialog form { padding-top: 0.65rem; border-top: 1px solid #2c4668; }
 dialog section { border-top: 1px solid #2c4668; margin-top: 1rem; padding-block: 0.85rem; }
 dialog h3 { margin: 0; font-size: 1rem; }
 dialog label { display: flex; align-items: center; gap: 0.55rem; margin: 0.55rem 0; }

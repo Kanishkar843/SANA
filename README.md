@@ -32,4 +32,4 @@ The executable is at `src-tauri/target/release/sana-desktop.exe`. Closing the wi
 
 Install local speech assets in Settings before enabling the wake listener. The 134,044,444-byte download contains the keyword detector, Whisper speech transcription and Silero voice activity detection. All three run locally. [Asset sizes and checksums](docs/VOICE.md).
 
-Wake accuracy on real devices and Tamil and Tanglish recognition remain under evaluation. The optional Tamil mode is experimental. Windows voices determine available speech output languages. [Speech benchmark](docs/STT_BENCHMARK.md).
+Wake accuracy on real devices and Tamil and Tanglish recognition remain under evaluation. A separate experimental Tamil accuracy model can be installed from Settings. Windows voices determine available speech output languages. [Speech benchmark](docs/STT_BENCHMARK.md).
